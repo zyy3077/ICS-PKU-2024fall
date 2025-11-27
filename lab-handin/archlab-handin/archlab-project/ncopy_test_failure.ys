@@ -1,0 +1,282 @@
+
+            .pos 0
+            irmovq stack, %rsp
+            irmovq data_to_copy, %rdi
+            irmovq data_dst, %rsi
+            irmovq $4, %rdx
+
+            call ncopy
+            halt
+            nop
+            nop
+            nop
+            nop
+            nop
+        
+        ################################################################################
+# ncopy.ys - Copy a src block of len words to dst.
+# Return the number of positive words (>0) contained in src.
+#
+# Include your name and ID here.
+# 赵媛媛 2300013077
+# Describe how and why you modified the baseline code.
+# 循环展开，每次循环复制8个值；余数大于4时循环展开
+################################################################################
+# Do not modify this portion
+# Function prologue.
+# %rdi = src, %rsi = dst, %rdx = len
+ncopy:
+################################################################################
+# You can modify this portion
+	# Loop header
+# 	xorq %rax,%rax		# count = 0;
+# 	andq %rdx,%rdx		# len <= 0?
+# 	jle Done		# if so, goto Done:
+
+# Loop:	mrmovq (%rdi), %r10	# read val from src...
+# 	rmmovq %r10, (%rsi)	# ...and store it to dst
+# 	andq %r10, %r10		# val <= 0?
+# 	jle Npos		# if so, goto Npos:
+# 	iaddq $1, %rax		# count++
+
+# Npos:	
+# 	isubq $1, %rdx		# len--
+# 	iaddq $8, %rdi		# src++
+# 	iaddq $8, %rsi		# dst++
+# 	andq %rdx,%rdx		# len > 0?
+# 	jg Loop			# if so, goto Loop:
+# Done:
+# 	ret
+
+# In grader, we will add a "trap: jmp trap" here, which traps your program in an
+# infinite loop. Thus your function should always return instead of falling
+# through till the end of the source code :)
+
+	isubq $8, %rdx
+	jl Remain_select
+
+Loop:
+	mrmovq (%rdi), %r8
+	mrmovq 0x8(%rdi), %r9
+	mrmovq 0x10(%rdi), %r10
+	mrmovq 0x18(%rdi), %r11
+	mrmovq 0x20(%rdi), %r12
+	mrmovq 0x28(%rdi), %r13
+	mrmovq 0x30(%rdi), %r14
+	mrmovq 0x38(%rdi), %rbp
+
+	
+Val0:
+	andq %r8, %r8
+	rmmovq %r8, (%rsi)
+	jle Val1
+	iaddq $1, %rax
+Val1:
+	andq %r9, %r9
+	rmmovq %r9, 0x8(%rsi)
+	jle Val2
+	iaddq $1, %rax
+Val2:
+	andq %r10, %r10
+	rmmovq %r10, 0x10(%rsi)
+	jle Val3
+	iaddq $1, %rax
+Val3:
+	andq %r11, %r11
+	rmmovq %r11, 0x18(%rsi)
+	jle Val4
+	iaddq $1, %rax
+Val4:
+	andq %r12, %r12
+	rmmovq %r12, 0x20(%rsi)
+	jle Val5
+	iaddq $1, %rax
+Val5:
+	andq %r13, %r13
+	rmmovq %r13, 0x28(%rsi)
+	jle Val6
+	iaddq $1, %rax
+Val6:
+	andq %r14, %r14
+	rmmovq %r14, 0x30(%rsi)
+	jle Val7
+	iaddq $1, %rax
+Val7:
+	andq %rbp, %rbp
+	rmmovq %rbp, 0x38(%rsi)
+	jle Update
+	iaddq $1, %rax
+
+Update:
+	iaddq $0x40, %rdi
+	iaddq $0x40, %rsi
+	isubq $8, %rdx
+	jge Loop
+# rdx = -8, -7 , ..., -1 (remian 0, 1, ..., 7)
+Remain_select:
+	iaddq $7, %rdx # -1, 0, 1, ..., 6
+	jg Re2_7 # 1, 2, ..., 6
+	je Re1
+	ret # remain0
+Re2_7:
+	isubq $2, %rdx
+	jg Re4_7
+	je Re3
+	jmp Re2
+Re4_7:
+	isubq $2, %rdx
+	jg Re6_7
+	je Re5
+	jmp Re4
+Re6_7:
+	isubq $2, %rdx
+	jl Re6
+
+Re7:
+	mrmovq 0x30(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x30(%rsi) 
+ 	jle Done
+ 	iaddq $1, %rax
+Re6:
+	mrmovq 0x28(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x28(%rsi) 
+ 	jle Done
+ 	iaddq $1, %rax
+Re5:
+	mrmovq 0x20(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x20(%rsi) 
+ 	jle Done
+ 	iaddq $1, %rax
+Re4:
+	mrmovq 0x18(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x18(%rsi) 
+ 	jle Done
+ 	iaddq $1, %rax
+Re3:
+	mrmovq 0x10(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x10(%rsi) 
+ 	jle Done
+ 	iaddq $1, %rax
+Re2:
+	mrmovq 0x8(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x8(%rsi) 
+ 	jle Done
+ 	iaddq $1, %rax
+Re1:
+	mrmovq (%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, (%rsi) 
+ 	jle Done
+ 	iaddq $1, %rax
+
+
+
+
+
+
+# Rest_test:
+# 	iaddq $8, %rdx
+# 	jg Rest_loop
+# 	ret
+# ##########################################
+# Rest_loop:
+# 	isubq $4, %rdx
+# 	jl Rest_rest
+
+# 	mrmovq (%rdi), %r8
+# 	mrmovq 0x8(%rdi), %r9
+# 	mrmovq 0x10(%rdi), %r10
+# 	mrmovq 0x18(%rdi), %r11
+	
+# 	andq %r8, %r8
+# 	rmmovq %r8, (%rsi)
+# 	jle Rest_val1
+# 	iaddq $1, %rax
+# Rest_val1:
+# 	andq %r9, %r9
+# 	rmmovq %r9, 0x8(%rsi)
+# 	jle Rest_val2
+# 	iaddq $1, %rax
+# Rest_val2:
+# 	andq %r10, %r10
+# 	rmmovq %r10, 0x10(%rsi)
+# 	jle Rest_val3
+# 	iaddq $1, %rax
+# Rest_val3:
+# 	andq %r11, %r11
+# 	rmmovq %r11, 0x18(%rsi)
+# 	jle Rest_update
+# 	iaddq $1, %rax
+
+# Rest_update:
+# 	iaddq $0x20, %rdi
+# 	iaddq $0x20, %rsi
+# 	isubq $4, %rdx
+
+
+# Rest_rest:
+# 	iaddq $4, %rdx
+# 	jg Rest_rest_loop
+# 	ret
+# ####################################################
+# # rdx = 1, 2, 3
+# Rest_rest_loop:	
+# 	isubq $1, %rdx
+# 	je Last
+# 	mrmovq (%rdi), %r8
+# 	mrmovq 0x8(%rdi), %r9
+
+# 	andq %r8, %r8
+# 	rmmovq %r8, (%rsi)
+# 	jle Rest_rest_val1
+# 	iaddq $1, %rax
+# Rest_rest_val1:
+# 	andq %r9, %r9
+# 	rmmovq %r9, 0x8(%rsi)
+# 	jle Rest_rest_update
+# 	iaddq $1, %rax
+
+# Rest_rest_update:
+# 	iaddq $0x10, %rdi
+# 	iaddq $0x10, %rsi
+# 	isubq $1, %rdx
+# 	je Done
+
+# Last:
+# 	mrmovq (%rdi), %r8
+# 	andq %r8, %r8
+# 	rmmovq %r8, (%rsi) 
+# 	jle Done
+# 	iaddq $1, %rax
+
+# Update_rest:
+# 	iaddq $8, %rdi
+# 	iaddq $8, %rsi
+# 	isubq $1, %rdx
+# 	jg Rest_rest_loop
+
+Done:
+	ret
+
+
+
+        # do not fall through to the end of the source!
+        # Otherwise you will encounter this trap :)
+        trapititit: jmp trapititit
+
+            .pos 0x1000 # source code + stack limits to 4kb
+            .align 8
+        stack:
+        data_to_copy:
+            .quad 0xdb7490c75ab5026e
+.quad 0xd87343e6464bc959
+.quad 0x4b7da0a02389f0ff
+.quad 0x1300fc58c0424c16
+        data_dst:
+        

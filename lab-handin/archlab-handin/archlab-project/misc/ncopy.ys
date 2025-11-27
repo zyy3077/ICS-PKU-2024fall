@@ -1,0 +1,169 @@
+################################################################################
+# ncopy.ys - Copy a src block of len words to dst.
+# Return the number of positive words (>0) contained in src.
+#
+# Include your name and ID here.
+# 赵媛媛 2300013077
+# Describe how and why you modified the baseline code.
+# 1. 8*1循环展开，余数为0-7
+# 2. 判断余数与1的关系，小于则直接返回；等于则跳转至Re1；大于则跳转至Re2_7
+# 3. 同理在Re2_7内判断余数与3的关系，在Re4_7内判断余数与5的关系，在Re6_7内判断余数与7的关系
+# 4. 最后分别跳转至Re1, Re2, ..., Re7进行处理
+# 5. Re7在最上方，Re1在最下方，分别处理余数为7-1的情况
+################################################################################
+# Do not modify this portion
+# Function prologue.
+# %rdi = src, %rsi = dst, %rdx = len
+ncopy:
+################################################################################
+# You can modify this portion
+	# Loop header
+# 	xorq %rax,%rax		# count = 0;
+# 	andq %rdx,%rdx		# len <= 0?
+# 	jle Done		# if so, goto Done:
+
+# Loop:	mrmovq (%rdi), %r10	# read val from src...
+# 	rmmovq %r10, (%rsi)	# ...and store it to dst
+# 	andq %r10, %r10		# val <= 0?
+# 	jle Npos		# if so, goto Npos:
+# 	iaddq $1, %rax		# count++
+
+# Npos:	
+# 	isubq $1, %rdx		# len--
+# 	iaddq $8, %rdi		# src++
+# 	iaddq $8, %rsi		# dst++
+# 	andq %rdx,%rdx		# len > 0?
+# 	jg Loop			# if so, goto Loop:
+# Done:
+# 	ret
+
+# In grader, we will add a "trap: jmp trap" here, which traps your program in an
+# infinite loop. Thus your function should always return instead of falling
+# through till the end of the source code :)
+
+	isubq $8, %rdx
+	jl Remain_select
+
+Loop:
+	mrmovq (%rdi), %r8
+	mrmovq 0x8(%rdi), %r9
+	mrmovq 0x10(%rdi), %r10
+	mrmovq 0x18(%rdi), %r11
+	mrmovq 0x20(%rdi), %r12
+	mrmovq 0x28(%rdi), %r13
+	mrmovq 0x30(%rdi), %r14
+	mrmovq 0x38(%rdi), %rbp
+
+	
+Val0:
+	andq %r8, %r8
+	rmmovq %r8, (%rsi)
+	jle Val1
+	iaddq $1, %rax
+Val1:
+	andq %r9, %r9
+	rmmovq %r9, 0x8(%rsi)
+	jle Val2
+	iaddq $1, %rax
+Val2:
+	andq %r10, %r10
+	rmmovq %r10, 0x10(%rsi)
+	jle Val3
+	iaddq $1, %rax
+Val3:
+	andq %r11, %r11
+	rmmovq %r11, 0x18(%rsi)
+	jle Val4
+	iaddq $1, %rax
+Val4:
+	andq %r12, %r12
+	rmmovq %r12, 0x20(%rsi)
+	jle Val5
+	iaddq $1, %rax
+Val5:
+	andq %r13, %r13
+	rmmovq %r13, 0x28(%rsi)
+	jle Val6
+	iaddq $1, %rax
+Val6:
+	andq %r14, %r14
+	rmmovq %r14, 0x30(%rsi)
+	jle Val7
+	iaddq $1, %rax
+Val7:
+	andq %rbp, %rbp
+	rmmovq %rbp, 0x38(%rsi)
+	jle Update
+	iaddq $1, %rax
+
+Update:
+	iaddq $0x40, %rdi
+	iaddq $0x40, %rsi
+	isubq $8, %rdx
+	jge Loop
+# rdx = -8, -7 , ..., -1 (remian 0, 1, ..., 7)
+Remain_select:
+	iaddq $7, %rdx # -1, 0, 1, ..., 6
+	jg Re2_7 # 1, 2, ..., 6
+	je Re1
+	ret # remain0
+Re2_7:
+	isubq $2, %rdx
+	jg Re4_7
+	je Re3
+	jl Re2
+Re4_7:
+	isubq $2, %rdx
+	jg Re6_7
+	je Re5
+	jl Re4
+Re6_7:
+	isubq $2, %rdx
+	jl Re6
+
+Re7:
+	mrmovq 0x30(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x30(%rsi) 
+ 	jle Re6
+ 	iaddq $1, %rax
+Re6:
+	mrmovq 0x28(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x28(%rsi) 
+ 	jle Re5
+ 	iaddq $1, %rax
+Re5:
+	mrmovq 0x20(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x20(%rsi) 
+ 	jle Re4
+ 	iaddq $1, %rax
+Re4:
+	mrmovq 0x18(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x18(%rsi) 
+ 	jle Re3
+ 	iaddq $1, %rax
+Re3:
+	mrmovq 0x10(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x10(%rsi) 
+ 	jle Re2
+ 	iaddq $1, %rax
+Re2:
+	mrmovq 0x8(%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, 0x8(%rsi) 
+ 	jle Re1
+ 	iaddq $1, %rax
+Re1:
+	mrmovq (%rdi), %r8
+ 	andq %r8, %r8
+ 	rmmovq %r8, (%rsi) 
+ 	jle Done
+ 	iaddq $1, %rax
+
+Done:
+	ret
+

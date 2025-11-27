@@ -1,0 +1,42 @@
+# 赵媛媛 2300013077
+# As you've got familiar with Y86 after writting your first y86 code
+# (bubble.ys), this code is left blank for you :)
+	.pos 0
+	irmovq	stack,%rsp
+	call main
+	halt
+
+    .align 8
+ele1:
+    .quad 0x00d
+    .quad ele2
+ele2:
+    .quad 0x0e0
+    .quad ele3
+ele3:
+    .quad 0xf00
+    .quad 0
+
+#####################
+sum_list:
+    pushq %rbp
+    xorq %rax, %rax # 返回值先置0
+TEST:
+    andq %rdi, %rdi
+    je DONE #指针为空直接返回
+    mrmovq 0x0(%rdi), %rbp
+    addq %rbp, %rax # val += ls->val
+    mrmovq 0x8(%rdi), %rdi # ls = ls->next
+    jmp TEST
+DONE:
+    popq %rbp
+    ret
+
+main:
+    # 把链表头部地址设为sum参数
+    irmovq ele1, %rdi
+    call sum_list
+    ret
+	
+	.pos 0x200
+stack:

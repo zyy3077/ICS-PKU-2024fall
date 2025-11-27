@@ -1,0 +1,63 @@
+# 赵媛媛 2300013077
+	.pos 0
+	irmovq	stack,%rsp
+	call main
+	halt
+
+	.align 8
+array:
+	.quad 0xbca
+	.quad 0xcba
+	.quad 0xacb
+	.quad 0xcab
+	.quad 0xabc
+	.quad 0xbac
+	
+################################################################################
+# You may want to modify this portion
+
+bubble_a:
+	irmovq $0x8, %rbx
+	addq %rsi, %rsi # 2
+	addq %rsi, %rsi # 4
+	addq %rsi, %rsi # 8
+	subq %rbx, %rsi # 8(count - 1)
+	addq %rdi, %rsi # last = data + count - 1
+
+OUTER_LOOP:
+	rrmovq %rsi, %r10
+	subq %rdi, %r10
+	jle OUTER_END # last <= data
+	rrmovq %rdi, %rbp # 初始化i = data
+	
+	INNER_LOOP: 
+		rrmovq %rsi, %rcx # last
+		subq %rbp, %rcx
+		jle INNER_END # i >= last
+		mrmovq 0x0(%rbp), %r8 # *i
+		mrmovq 0x8(%rbp), %r9 # *(i+1)
+		addq %rbx, %rbp # i++
+		rrmovq %r9, %r10
+		subq %r8, %r10
+		jge INNER_LOOP # *(i+1) >= *i 
+
+		rmmovq %r8, 0x0(%rbp)
+		rmmovq %r9, -8(%rbp)
+		jmp INNER_LOOP
+
+	INNER_END:
+		subq %rbx, %rsi # last--
+		jmp OUTER_LOOP
+
+OUTER_END:
+	ret
+
+main:
+	irmovq array, %rdi
+	irmovq $0x6, %rsi
+	call bubble_a
+	ret
+
+
+	.pos 0x200
+stack:
